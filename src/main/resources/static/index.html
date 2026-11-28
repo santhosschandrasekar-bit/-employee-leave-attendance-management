@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Management System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fa;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #172554;
+            color: white;
+            position: fixed;
+            padding: 25px 20px;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 40px;
+        }
+
+        .sidebar button {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: none;
+            background: transparent;
+            color: white;
+            text-align: left;
+            font-size: 15px;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .sidebar button:hover {
+            background: #2563eb;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            color: #172554;
+        }
+
+        .profile {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .card h1 {
+            color: #172554;
+            font-size: 32px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            margin-top: 30px;
+            border-radius: 12px;
+        }
+
+        .section h2 {
+            color: #172554;
+            margin-bottom: 15px;
+        }
+
+        .section p {
+            color: #64748b;
+            line-height: 1.7;
+        }
+		#employeeForm {
+		    margin: 20px 0;
+		}
+
+		#employeeForm input {
+		    padding: 12px;
+		    margin: 8px;
+		    border: 1px solid #ccc;
+		    border-radius: 6px;
+		}
+
+		#employeeForm button {
+		    padding: 12px 20px;
+		    background: #2563eb;
+		    color: white;
+		    border: none;
+		    border-radius: 6px;
+		    cursor: pointer;
+		}
+
+		#employeeData table {
+		    width: 100%;
+		    border-collapse: collapse;
+		}
+
+		#employeeData th,
+		#employeeData td {
+		    padding: 14px;
+		    text-align: center;
+		    vertical-align: middle;
+		    border: 1px solid #e2e8f0;
+		}
+
+		#employeeData th {
+		    background: #172554;
+		    color: white;
+		}
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+
+        <h2>EMS Portal</h2>
+
+        <button>🏠 Dashboard</button>
+
+		<button onclick="loadEmployees()">👨‍💼 Employees</button>
+
+        <button onclick="loadAttendance()">📅 Attendance</button>
+
+        <button onclick="loadLeaves()">📝 Leave Management</button>
+
+    </div>
+	
+	
+
+    <div class="main">
+
+        <div class="header">
+
+            <h1>Dashboard</h1>
+
+            <div class="profile">
+                Employee Management System
+            </div>
+
+        </div>
+		
+
+        <h2>Welcome to Employee Management System</h2>
+
+        <div class="cards">
+
+			<div class="card">
+			    <h3>Total Employees</h3>
+			    <h1 id="totalEmployees">--</h1>
+			</div>
+
+			<div class="card">
+			    <h3>Today's Attendance</h3>
+			    <h1 id="todayAttendance">--</h1>
+			</div>
+
+			<div class="card">
+			    <h3>Pending Leave Requests</h3>
+			    <h1 id="pendingLeaves">--</h1>
+			</div>
+        </div>
+
+
+        <div class="section">
+
+            <h2>Employee Management</h2>
+
+            <p>
+                Manage employee information, add new employees,
+                update employee details and view employee records.
+            </p>
+
+        </div>
+
+
+        <div class="section">
+
+            <h2>Attendance Management</h2>
+
+            <p>
+                Monitor employee attendance, check-in times,
+                check-out times and daily attendance records.
+            </p>
+
+        </div>
+
+
+        <div class="section">
+
+            <h2>Leave Management</h2>
+
+            <p>
+                Employees can apply for leave.
+                Managers can review, approve or reject leave requests.
+            </p>
+
+        </div>
+		<div class="section" id="employeeSection" style="display:none;">
+
+					    <h2>Employee Management</h2>
+
+					    <h3>Add New Employee</h3>
+
+					    <form id="employeeForm" onsubmit="addEmployee(event)">
+
+					        <input type="text" id="empName"
+					               placeholder="Employee Name" required>
+
+					        <input type="email" id="empEmail"
+					               placeholder="Email Address" required>
+
+					        <input type="text" id="empDepartment"
+					               placeholder="Department" required>
+
+					        <input type="text" id="empDesignation"
+					               placeholder="Designation" required>
+
+					        <button type="submit">Add Employee</button>
+
+					    </form>
+
+					    <p id="employeeMessage"></p>
+
+					    <h3>Employee Records</h3>
+
+					    <div id="employeeData"></div>
+
+					</div>
+					<div class="section" id="attendanceSection" style="display:none;">
+
+					    <h2>Attendance Management</h2>
+
+					    <h3>Mark Employee Attendance</h3>
+
+					    <form id="attendanceForm" onsubmit="markAttendance(event)">
+
+					        <input type="number" id="attendanceEmployeeId"
+					               placeholder="Enter Employee ID" required>
+
+					        <button type="submit">Check In</button>
+
+					    </form>
+
+					    <p id="attendanceMessage"></p>
+
+					    <h3>Attendance Records</h3>
+
+					    <div id="attendanceData"></div>
+
+					</div>
+					<div class="section" id="leaveSection" style="display:none;">
+
+					    <h2>Leave Management</h2>
+
+					    <h3>Apply for Leave</h3>
+
+					    <form id="leaveForm" onsubmit="applyLeave(event)">
+
+					        <input type="number" id="leaveEmployeeId"
+					               placeholder="Employee ID" required>
+
+					        <input type="date" id="startDate" required>
+
+					        <input type="date" id="endDate" required>
+
+					        <input type="text" id="leaveReason"
+					               placeholder="Reason for Leave" required>
+
+					        <button type="submit">Apply Leave</button>
+
+					    </form>
+
+					    <p id="leaveMessage"></p>
+
+					    <h3>Leave Requests</h3>
+
+					    <div id="leaveData"></div>
+
+					</div>
+    </div>
+
+</body>
+<script>
+
+async function loadEmployees() {
+
+    const section = document.getElementById("employeeSection");
+    const employeeData = document.getElementById("employeeData");
+
+    section.style.display = "block";
+
+    employeeData.innerHTML = "Loading employees...";
+
+    try {
+
+        const response = await fetch("/api/employees");
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch employees");
+        }
+
+        const employees = await response.json();
+
+        if (employees.length === 0) {
+            employeeData.innerHTML = "No employees found.";
+            return;
+        }
+
+        let table = `
+            <table border="1" cellpadding="12" cellspacing="0" width="100%">
+
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                </tr>
+        `;
+
+        employees.forEach(emp => {
+
+            table += `
+                <tr>
+                    <td>${emp.id}</td>
+                    <td>${emp.name}</td>
+                    <td>${emp.email}</td>
+                    <td>${emp.department}</td>
+                    <td>${emp.designation}</td>
+                </tr>
+            `;
+
+        });
+
+        table += `</table>`;
+
+        employeeData.innerHTML = table;
+
+    } catch (error) {
+
+        employeeData.innerHTML = "Unable to load employee details.";
+
+        console.error(error);
+    }
+}
+async function addEmployee(event) {
+
+    event.preventDefault();
+
+    const employee = {
+        name: document.getElementById("empName").value,
+        email: document.getElementById("empEmail").value,
+        department: document.getElementById("empDepartment").value,
+        designation: document.getElementById("empDesignation").value
+    };
+
+    try {
+
+        const response = await fetch("/api/employees", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(employee)
+
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to add employee");
+        }
+
+        const result = await response.json();
+
+        document.getElementById("employeeMessage").innerText =
+            "Employee added successfully! ID: " + result.id;
+
+        document.getElementById("employeeForm").reset();
+
+        await loadEmployees();
+
+    } catch (error) {
+
+        document.getElementById("employeeMessage").innerText =
+            error.message;
+
+    }
+}
+// Load Attendance Records
+
+async function loadAttendance() {
+
+    const section = document.getElementById("attendanceSection");
+
+    section.style.display = "block";
+
+    try {
+
+        const response = await fetch("/api/attendance");
+
+        if (!response.ok) {
+            throw new Error("Unable to load attendance");
+        }
+
+        const records = await response.json();
+
+        let table = `
+            <table border="1" cellpadding="12" width="100%">
+
+                <tr>
+                    <th>ID</th>
+                    <th>Employee</th>
+                    <th>Date</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+        `;
+
+        records.forEach(record => {
+
+            table += `
+                <tr>
+                    <td>${record.id}</td>
+                    <td>${record.employee.name}</td>
+                    <td>${record.attendanceDate}</td>
+                    <td>${record.checkInTime}</td>
+                    <td>${record.checkOutTime ?? "--"}</td>
+                    <td>${record.status}</td>
+                    <td>
+                        ${record.checkOutTime == null
+                            ? `<button onclick="checkOut(${record.id})">Check Out</button>`
+                            : "Completed"}
+                    </td>
+                </tr>
+            `;
+
+        });
+
+        table += "</table>";
+
+        document.getElementById("attendanceData").innerHTML = table;
+
+    } catch (error) {
+
+        document.getElementById("attendanceData").innerText = error.message;
+
+    }
+}
+
+
+// Mark Attendance
+
+async function markAttendance(event) {
+
+    event.preventDefault();
+
+    const employeeId =
+        document.getElementById("attendanceEmployeeId").value;
+
+    try {
+
+        const response = await fetch(`/api/attendance/${employeeId}`, {
+            method: "POST"
+        });
+
+        if (!response.ok) {
+            throw new Error("Attendance marking failed");
+        }
+
+        document.getElementById("attendanceMessage").innerText =
+            "Attendance marked successfully!";
+
+        document.getElementById("attendanceForm").reset();
+
+        await loadAttendance();
+
+    } catch (error) {
+
+        document.getElementById("attendanceMessage").innerText =
+            error.message;
+
+    }
+}
+
+
+// Employee Check Out
+
+async function checkOut(attendanceId) {
+
+    try {
+
+        const response = await fetch(
+            `/api/attendance/${attendanceId}/checkout`,
+            { method: "PUT" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Check-out failed");
+        }
+
+        alert("Check-out successful!");
+
+        await loadAttendance();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+}
+// Load All Leave Requests
+
+async function loadLeaves() {
+
+    document.getElementById("leaveSection").style.display = "block";
+
+    const leaveData = document.getElementById("leaveData");
+
+    leaveData.innerHTML = "Loading leave requests...";
+
+    try {
+
+        const response = await fetch("/api/leaves");
+
+        if (!response.ok) {
+            throw new Error("Unable to load leave requests");
+        }
+
+        const leaves = await response.json();
+
+        if (leaves.length === 0) {
+            leaveData.innerHTML = "No leave requests found.";
+            return;
+        }
+
+        let table = `
+            <table border="1" cellpadding="12" width="100%">
+
+                <tr>
+                    <th>ID</th>
+                    <th>Employee</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+        `;
+
+        leaves.forEach(leave => {
+
+            let action = "Completed";
+
+            if (leave.status === "PENDING") {
+
+                action = `
+                    <button onclick="approveLeave(${leave.id})">
+                        Approve
+                    </button>
+
+                    <button onclick="rejectLeave(${leave.id})">
+                        Reject
+                    </button>
+                `;
+            }
+
+            table += `
+                <tr>
+                    <td>${leave.id}</td>
+                    <td>${leave.employee.name}</td>
+                    <td>${leave.startDate}</td>
+                    <td>${leave.endDate}</td>
+                    <td>${leave.reason}</td>
+                    <td>${leave.status}</td>
+                    <td>${action}</td>
+                </tr>
+            `;
+
+        });
+
+        table += "</table>";
+
+        leaveData.innerHTML = table;
+
+    } catch (error) {
+
+        leaveData.innerHTML = error.message;
+
+    }
+}
+
+
+// Apply Leave
+
+async function applyLeave(event) {
+
+    event.preventDefault();
+
+    const employeeId =
+        document.getElementById("leaveEmployeeId").value;
+
+    const leaveRequest = {
+
+        startDate: document.getElementById("startDate").value,
+
+        endDate: document.getElementById("endDate").value,
+
+        reason: document.getElementById("leaveReason").value
+
+    };
+
+    try {
+
+        const response = await fetch(`/api/leaves/${employeeId}`, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(leaveRequest)
+
+        });
+
+        if (!response.ok) {
+            throw new Error("Leave application failed");
+        }
+
+        document.getElementById("leaveMessage").innerText =
+            "Leave applied successfully!";
+
+        document.getElementById("leaveForm").reset();
+
+        await loadLeaves();
+
+    } catch (error) {
+
+        document.getElementById("leaveMessage").innerText =
+            error.message;
+
+    }
+}
+
+
+// Approve Leave
+
+async function approveLeave(id) {
+
+    try {
+
+        const response = await fetch(`/api/leaves/${id}/approve`, {
+
+            method: "PUT"
+
+        });
+
+        if (!response.ok) {
+            throw new Error("Leave approval failed");
+        }
+
+        alert("Leave approved successfully!");
+
+        await loadLeaves();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+}
+
+
+// Reject Leave
+
+async function rejectLeave(id) {
+
+    try {
+
+        const response = await fetch(`/api/leaves/${id}/reject`, {
+
+            method: "PUT"
+
+        });
+
+        if (!response.ok) {
+            throw new Error("Leave rejection failed");
+        }
+
+        alert("Leave rejected successfully!");
+
+        await loadLeaves();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+}
+async function loadDashboardCounts() {
+
+    try {
+
+        const [employeeResponse, attendanceResponse, leaveResponse] =
+            await Promise.all([
+                fetch("/api/employees"),
+                fetch("/api/attendance"),
+                fetch("/api/leaves")
+            ]);
+
+        if (!employeeResponse.ok ||
+            !attendanceResponse.ok ||
+            !leaveResponse.ok) {
+
+            throw new Error("Unable to load dashboard data");
+        }
+
+        const employees = await employeeResponse.json();
+        const attendance = await attendanceResponse.json();
+        const leaves = await leaveResponse.json();
+
+        // Total Employees
+        document.getElementById("totalEmployees").innerText =
+            employees.length;
+
+        // Today's Attendance
+        const today = new Date();
+
+        const todayString =
+            today.getFullYear() + "-" +
+            String(today.getMonth() + 1).padStart(2, "0") + "-" +
+            String(today.getDate()).padStart(2, "0");
+
+        const todayRecords = attendance.filter(
+            record => record.attendanceDate === todayString
+        );
+
+        document.getElementById("todayAttendance").innerText =
+            todayRecords.length;
+
+        // Pending Leave Requests
+        const pending = leaves.filter(
+            leave => leave.status === "PENDING"
+        );
+
+        document.getElementById("pendingLeaves").innerText =
+            pending.length;
+
+    } catch (error) {
+
+        console.error("Dashboard Error:", error);
+
+    }
+}
+
+window.addEventListener("DOMContentLoaded", loadDashboardCounts);
+</script>
+</html>
